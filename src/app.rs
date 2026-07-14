@@ -45,7 +45,7 @@ impl App {
             // 面板级消息 → 派发到具体面板的 update
             Message::PaneAction { pane, action } => {
                 if let Some(p) = self.panes.get_mut(pane) {
-                    p.update(&action);
+                    p.update(action);
                 }
             }
         }

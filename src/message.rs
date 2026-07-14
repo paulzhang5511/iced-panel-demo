@@ -1,13 +1,17 @@
 // 消息定义
-// 两层结构：应用级消息 + 面板级消息
-// 面板级消息通过 PaneAction 携带目标面板 ID，实现精确派发
+// 两层: 应用级 Message + 面板级 PaneMessage
+// PaneMessage 包装各面板专属消息类型，实现类型安全路由
 
 use iced::widget::pane_grid;
+
+use crate::pane::color::ColorMsg;
+use crate::pane::counter::CounterMsg;
+use crate::pane::text_editor::TextMsg;
 
 /// 应用级消息
 #[derive(Debug, Clone)]
 pub enum Message {
-    // --- 面板网格操作 (应用级) ---
+    // --- 面板网格操作 ---
     Split {
         axis: pane_grid::Axis,
         pane: pane_grid::Pane,
@@ -23,28 +27,47 @@ pub enum Message {
     Close(pane_grid::Pane),
     CloseFocused,
 
-    // --- 面板内部操作 (派发到具体面板) ---
+    // --- 面板内部操作 ---
     PaneAction {
         pane: pane_grid::Pane,
         action: PaneMessage,
     },
 }
 
-/// 面板级消息 — 每种面板类型有自己的消息变体
-/// 面板的 update 方法各自只处理属于自己的变体
+impl Message {
+    /// 构建面板消息的便捷方法
+    pub fn pane_action(pane: pane_grid::Pane, action: impl Into<PaneMessage>) -> Self {
+        Message::PaneAction {
+            pane,
+            action: action.into(),
+        }
+    }
+}
+
+/// 面板级消息 — 包装各面板专属消息
+/// 类型精确对应，不再混合无关消息
 #[derive(Debug, Clone)]
 pub enum PaneMessage {
-    // Counter
-    CounterIncrement,
-    CounterDecrement,
-    CounterReset,
+    Counter(CounterMsg),
+    Text(TextMsg),
+    Color(ColorMsg),
+}
 
-    // Text
-    TextChanged(String),
+// 自动转换: 子模块消息 → PaneMessage
+impl From<CounterMsg> for PaneMessage {
+    fn from(msg: CounterMsg) -> Self {
+        PaneMessage::Counter(msg)
+    }
+}
 
-    // Color
-    ColorRChanged(u8),
-    ColorGChanged(u8),
-    ColorBChanged(u8),
-    ColorRandomize,
+impl From<TextMsg> for PaneMessage {
+    fn from(msg: TextMsg) -> Self {
+        PaneMessage::Text(msg)
+    }
+}
+
+impl From<ColorMsg> for PaneMessage {
+    fn from(msg: ColorMsg) -> Self {
+        PaneMessage::Color(msg)
+    }
 }

@@ -1,6 +1,6 @@
 // 视图构建逻辑
-// 仅负责面板网格通用部分 (标题栏/操作栏/布局)
-// 各面板专属视图由各自的 pane 子模块提供
+// 仅负责面板网格通用部分 (标题栏/布局)
+// 各面板专属视图 + 操作栏 由 pane 子模块自持
 
 use crate::message::Message;
 use crate::pane::Pane;
@@ -122,38 +122,4 @@ fn title_bar_controls(
         });
 
     row![maximize, close].spacing(5).into()
-}
-
-/// 通用操作栏 (供 pane/mod.rs 调用)
-pub fn build_action_bar(
-    pane: pane_grid::Pane,
-    total_panes: usize,
-    is_pinned: bool,
-) -> Element<'static, Message> {
-    let split_h = button(text("H-Split").size(12))
-        .padding(4)
-        .on_press(Message::Split {
-            axis: pane_grid::Axis::Horizontal,
-            pane,
-        });
-
-    let split_v = button(text("V-Split").size(12))
-        .padding(4)
-        .on_press(Message::Split {
-            axis: pane_grid::Axis::Vertical,
-            pane,
-        });
-
-    let close = if total_panes > 1 && !is_pinned {
-        Some(
-            button(text("Close").size(12))
-                .padding(4)
-                .style(button::danger)
-                .on_press(Message::Close(pane)),
-        )
-    } else {
-        None
-    };
-
-    row![split_h, split_v, close].spacing(5).into()
 }
